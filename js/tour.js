@@ -15,23 +15,23 @@
   let stop = () => { }, gen = 0;
 
   function page(main) {
-    const stage = h('div', { class: 'tour-stage' }), labels = h('div', { class: 'tour-labels' }), canvasBox = h('div', { class: 'tour-canvas' });
-    stage.append(canvasBox, labels);
+    const stage = h('div', { class: 'tour-stage' }), labels = h('div', { class: 'tour-labels' }), canvasBox = h('div', { class: 'tour-canvas' }), now = h('div', { class: 'tour-now', 'aria-live': 'polite' });
+    stage.append(canvasBox, labels, now);
     const card = (k, ...kids) => h('section', { class: 'tour-sec' + (k ? ' ' + k : '') }, h('div', { class: 'tour-card' }, ...kids));
-    const btn = (t, href) => h('a', { class: 'btn', href }, t);
+    const btn = (t, href) => h('a', { class: 'btn', href }, t), replay = k => h('button', { type: 'button', class: 'btn ghost replay', 'data-leg': k }, '▶ נגן שוב');
     const secs = [
       card('hero', h('h1', {}, 'מה יש בתוך הרשת?'), h('p', {}, 'תחשוב על הרשת כמו על מחשב סגור. גלול, והוא ייפתח ל־7 לוחות אלקטרוניים: לוח לכל שכבה.'), h('p', { class: 'muted' }, 'גלול למטה')),
       card('', h('h2', {}, 'שבעה לוחות: מודל OSI'), h('p', { html: md('כל לוח הוא **שכבה** עם תפקיד אחד. הוא מדבר רק עם הלוח שמעליו והלוח שמתחתיו. החשמל שזורם ביניהם הוא המידע. לחץ על לוח או על השם שלו כדי לקפוץ אליו.') }), h('p', { class: 'muted' }, 'זוכרים מלמטה: פק"ר תשה"י. פיזית, קו, רשת, תעבורה, שיחה, הצגה, יישום.')),
       card('', h('h2', {}, 'ובמודל TCP/IP? חמש'), h('p', { html: md('באינטרנט בפועל עובדים עם **TCP/IP**. שם **הצגה** ו**שיחה** מתמזגות לתוך **היישום**, ונשארות 5 שכבות. תראה איך שלושת הלוחות העליונים נצמדים ללוח אחד.') })),
       ...LAYERS.map(L => card('lay', h('div', { class: 'tour-num', style: `--c:${L.c}` }, String(L.n)), h('h2', {}, `שכבת ה${L.he}`), h('bdi', { class: 'tour-en', dir: 'ltr' }, L.en + ' Layer'), h('p', { class: 'tour-q' }, L.q), h('p', { html: md(L.what) }), L.note ? h('p', { class: 'muted', html: md(L.note) }) : null, h('dl', { class: 'tour-facts' }, ...[['יחידת מידע', L.pdu], ['כתובת', L.addr], ['התקן', L.dev], ['פרוטוקולים', L.p]].flatMap(([a, b]) => [h('dt', {}, a), h('dd', { dir: 'auto' }, b)])), h('p', { class: 'story', style: `--c:${L.c}`, html: md(`כמו **${L.who}**. ${L.ex}`) }), btn('להסבר המלא על השכבה', '#/l/' + L.go))),
-      card('fin', h('h2', {}, 'המסע: יורדים ועוטפים'), h('p', { html: md('הודעה יוצאת מהיישום ויורדת לוח אחרי לוח. בדרך מוסיפים לה **כותרות**: TCP, אחר כך IP, ואז MAC עם **FCS** בסוף. זה **כימוס**.') })),
-      card('fin', h('h2', {}, 'ביטים על החוט'), h('p', { html: md('בלוח הפיזי הכול הופך לזרם של **ביטים**: חשמל שנוסע בכבל אל המחשב של המקבל.') })),
-      card('fin', h('h2', {}, 'עולים ופותחים'), h('p', { html: md('אצל המקבל הכול הפוך: כל לוח **מוריד** את הכותרת שלו ומעביר למעלה, עד שהיישום מקבל בדיוק את מה שנשלח.') })),
+      card('fin', h('h2', {}, 'המסע: יורדים ועוטפים'), h('p', { html: md('הודעה יוצאת מהיישום ויורדת לוח אחרי לוח. בדרך מוסיפים לה **כותרות**: TCP, אחר כך IP, ואז MAC עם **FCS** בסוף. זה **כימוס**.') }), replay(0)),
+      card('fin', h('h2', {}, 'ביטים על החוט'), h('p', { html: md('בלוח הפיזי הכול הופך לזרם של **ביטים**: חשמל שנוסע בכבל אל המחשב של המקבל.') }), replay(1)),
+      card('fin', h('h2', {}, 'עולים ופותחים'), h('p', { html: md('אצל המקבל הכול הפוך: כל לוח **מוריד** את הכותרת שלו ומעביר למעלה, עד שהיישום מקבל בדיוק את מה שנשלח.') }), replay(2)),
       card('end', h('h2', {}, 'עכשיו אתה מכיר את המחשב מבפנים'), h('p', {}, 'כל שיעור באתר הוא לוח אחד מתוך השבעה. בחר מאיפה להמשיך.'), h('div', { class: 'ctl' }, btn('למפת השיעורים', '#/'), h('a', { class: 'btn ghost', href: '#/l/encaps' }, 'שיעור הכימוס'), h('a', { class: 'btn ghost', href: '#/exam' }, 'לבחנים')))
     ];
     const steps = h('div', { class: 'tour-steps' }, secs);
     main.replaceChildren(h('div', { class: 'tour' }, stage, steps));
-    return { canvasBox, labels, secs, stage };
+    return { canvasBox, labels, secs, stage, now };
   }
 
   function fallback(main, msg) {
@@ -243,6 +243,14 @@
       TW.bolt.geometry.dispose(); TW.bolt.geometry = new T.TubeGeometry(path, 32, .03, 5);
     };
 
+    // ---- המסע: באיזה מחשב ובאיזה לוח החבילה עכשיו ----
+    const STEP = [
+      ['יישום: נוצרים הנתונים (DATA)', 'הצגה: הנתונים מקבלים פורמט, ואם צריך גם הצפנה', 'שיחה: מנהלים את השיחה בין היישומים', 'תעבורה: נוספת כותרת TCP עם פורטים. עכשיו זה Segment', 'רשת: נוספת כותרת IP עם כתובות IP. עכשיו זה Packet', 'קו: נוספות כותרת MAC וסיומת FCS. עכשיו זה Frame', 'פיזית: הכול הופך לביטים'],
+      ['יישום: הנתונים הגיעו בדיוק כמו שנשלחו', 'הצגה: מפענחים את הפורמט', 'שיחה: השיחה ממשיכה', 'תעבורה: מורידים את TCP ומעבירים ליישום לפי הפורט', 'רשת: מורידים את כותרת IP', 'קו: בודקים FCS ומורידים את MAC', 'פיזית: הביטים נקלטים מהכבל'],
+      ['ביטים נוסעים בכבל אל המחשב של המקבל']
+    ];
+    const journey = () => { const p = st.pk; if (st.pv < .01) return null; if (p < .4) return { side: 0, li: Math.min(6, Math.floor(p / .4 * 7)) }; if (p < .6) return { side: 2, li: 6 }; return { side: 1, li: 6 - Math.min(6, Math.floor((p - .6) / .4 * 7)) }; };
+
     // ---- ציור ----
     const v = new T.Vector3(); let alive = true, raf, t0 = performance.now(), last = 0, rot = 0;
     let SW = 1, SH = 1, slow = 0, frames = 0;
@@ -252,7 +260,7 @@
       if (!alive) return; if (!renderer.domElement.isConnected) { kill(); return; }
       const t = Math.max(0, (now - t0) / 1000), dt = Math.min(.1, t - last); last = t;
       if (pr > 1 && dt > .028 && ++slow > 40) { pr = 1; renderer.setPixelRatio(1); size(); } // מכשיר איטי: יורדים לרזולוציה רגילה // זמן ה־rAF יכול להקדים את t0; זמן שלילי שבר את העקומות
-      const y = ys(), [fa, fb, fk] = focusIdx(), narrow = SW < 700, sx = narrow ? 0 : -2.1; // במחשב המגדל משמאל, הכרטיס מימין
+      const jr = journey(), y = ys(), [fa, fb, fk] = focusIdx(), narrow = SW < 700, sx = narrow ? 0 : -2.1; // במחשב המגדל משמאל, הכרטיס מימין
       rot = (rot + Math.max(0, dt) * .3) % (Math.PI * 2);
       A.g.rotation.y = (rot > Math.PI ? rot - Math.PI * 2 : rot) * st.spin;
       A.g.position.x = lerp(sx, -4.8, ease(st.t2)); B.g.position.x = lerp(sx + 12, 4.8, ease(st.t2));
@@ -265,7 +273,7 @@
         TW.slabs.forEach((s, i) => {
           s.visible = inside; if (!inside) return; s.position.y = y[i];
           const hl = ti ? 0 : st.fa * ((i === fa ? 1 - fk : 0) + (i === fb && fa !== fb ? fk : 0)), op = ti ? 1 : 1 - st.fa * .85 * (1 - hl);
-          s.scale.setScalar(1 + hl * .12); s.rotation.y = hl * Math.sin(t * 1.2) * .14; s.userData.P.scale.y = lerp(.3, 1, ease(st.e));
+          const jb = jr && jr.side === ti && LAYERS[jr.li].idx === i ? 1 : 0; s.scale.setScalar(1 + hl * .12 + jb * (.1 + .02 * Math.sin(t * 6))); s.rotation.y = hl * Math.sin(t * 1.2) * .14; s.userData.P.scale.y = lerp(.3, 1, ease(st.e));
           if (s.userData.op !== op) { s.userData.op = op; s.userData.ms.forEach(m => { m.opacity = op; m.transparent = op < .999 || !!m.userData.glow; }); }
         });
         const lo = y[0] - .3, hi = y[6] + .6, on = clamp(st.e * 2) * top;
@@ -300,6 +308,8 @@
       wire.position.set((x1 + x2) / 2, wy, 2.6 * gsA); wire.scale.set(1, Math.max(.001, x2 - x1), 1); wire.visible = st.t2 > .05;
       bits.forEach((b, i) => { const k = i / bits.length, bx = lerp(x1, x2, clamp(trip * 1.4 - k * .4)); b.visible = st.pv > .01 && bitsOn > .01; b.position.set(side === 0 && trip === 0 ? lerp(gx, gx + (k - .5) * 3, bitsOn) : bx, wy + .3 * gsA + Math.sin(t * 6 + i) * .12, 2.6 * gsA); b.scale.setScalar(gsA * .3 * Math.max(.001, bitsOn)); b.rotation.set(t * 2 + i, t * 3, 0); });
       renderer.render(scene, cam);
+      const on = jr && st.t2 > .5 && st.pv > .5, txt = on ? STEP[jr.side][jr.side === 2 ? 0 : jr.li] : '';
+      if (ui.now.dataset.t !== txt) { ui.now.dataset.t = txt; ui.now.textContent = txt; ui.now.style.setProperty('--c', on ? hexs(LAYERS[jr.li].hex) : '#fff'); ui.now.classList.toggle('on', !!txt); }
       // תוויות
       const W = SW, H = SH;
       tags.forEach(({ L, b, num, name }) => {
@@ -322,16 +332,18 @@
     at(2, { grp: 1, ang: .4 });
     LAYERS.forEach((L, i) => at(3 + i, { grp: 0, fa: 1, fi: i, dist: 13.5, el: .32, ang: i % 2 ? .55 : -.55 }));
     at(10, { fa: 0, t2: 1, pv: 1, dist: 25, el: .18, ang: 0, e: .5 });
-    tl.to(st, { pk: .4, duration: .75, ease: 'none' }, 9.85);
-    tl.to(st, { pk: .6, duration: .6, ease: 'none' }, 10.65);
-    tl.to(st, { pk: 1, duration: .9, ease: 'none' }, 11.3);
     at(13, { t2: 0, pv: 0, e: 0, c: 1, dist: 16, el: .38, ang: .7, spin: 1 });
-    tl.set(st, { pk: 0 }, 13);
     const trig = ScrollTrigger.create({ trigger: '.tour-steps', start: 'top top', end: 'bottom bottom', scrub: calm ? true : .7, animation: tl });
     // כרטיסים נכנסים בתנועה מוגזמת
     const cards = ui.secs.map(s => s.querySelector('.tour-card'));
     const cardTw = calm ? [] : cards.slice(1).map(c => gsap.from(c, { y: 120, rotate: -4, scale: .85, opacity: 0, duration: .9, ease: 'back.out(1.8)', scrollTrigger: { trigger: c, start: 'top bottom-=40', toggleActions: 'play none none reverse' } }));
-    const kill = () => { alive = false; cancelAnimationFrame(raf); removeEventListener('resize', size); trig.kill(); tl.kill(); cardTw.forEach(x => { x.scrollTrigger && x.scrollTrigger.kill(); x.kill(); }); renderer.dispose(); };
+    // המסע מתנגן לפי זמן כשמגיעים למסך שלו: גלילה מהירה לא מריצה אותו מהר
+    const LEGS = [[0, .399, 9], [.4, .599, 6], [.6, 1, 9]]; let pkTw = null; // עוצרים רגע לפני הגבול כדי שהכיתוב לא יקפוץ לשלב הבא
+    const playLeg = k => { pkTw && pkTw.kill(); const [a, b, d] = LEGS[k]; st.pk = a; pkTw = gsap.to(st, { pk: b, duration: calm ? .01 : d, ease: 'none' }); };
+    const legTrig = LEGS.map((_, k) => ScrollTrigger.create({ trigger: ui.secs[10 + k], start: 'top 60%', end: 'bottom 40%', onEnter: () => playLeg(k), onEnterBack: () => playLeg(k) }));
+    legTrig.push(ScrollTrigger.create({ trigger: ui.secs[10], start: 'top 60%', onLeaveBack: () => { pkTw && pkTw.kill(); st.pk = 0; } }));
+    ui.secs.forEach(sec => sec.querySelectorAll('.replay').forEach(b => b.onclick = () => playLeg(+b.dataset.leg)));
+    const kill = () => { alive = false; pkTw && pkTw.kill(); legTrig.forEach(x => x.kill()); cancelAnimationFrame(raf); removeEventListener('resize', size); trig.kill(); tl.kill(); cardTw.forEach(x => { x.scrollTrigger && x.scrollTrigger.kill(); x.kill(); }); renderer.dispose(); };
     stop = () => { kill(); stop = () => { }; };
   }
   window.Tour = { open: main => open(main), stop: () => stop() };

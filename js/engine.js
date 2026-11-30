@@ -29,6 +29,7 @@
   const heb = t => /[א-ת]/.test(t);
   const txt = (x, y, t, props) => { const e = s('text', { x, y, 'text-anchor': 'middle', direction: heb(t) ? 'rtl' : 'ltr', ...props }); e.textContent = t; return e; };
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SLOW = 1.5; // כל המנות בהדגמות נעות לאט יותר, כדי שיהיה זמן לעקוב
   const COL = { base: 'var(--base)', phys: 'var(--phys)', link: 'var(--link)', net: 'var(--net)', tr: 'var(--tr)', app: 'var(--app)', bad: 'var(--bad)', ok: 'var(--ok)', ink: 'var(--ink)' };
   const inkOn = c => c === 'link' ? 'var(--ink)' : '#fff';
 
@@ -74,13 +75,14 @@
     const cnt = h('span', { class: 'cnt' });
     function stop() { clearTimeout(timer); timer = null; play.textContent = 'נגן הכול'; }
     function start() { play.textContent = 'עצור'; if (i >= n - 1) go(0); else go(i + 1); tick(); }
-    function tick() { timer = setTimeout(() => { if (!el.isConnected) return; if (i < n - 1) { go(i + 1); tick(); } else stop(); }, 2200 + cap.textContent.length * 38); }
+    function tick() { timer = setTimeout(() => { if (!el.isConnected) return; if (i < n - 1) { go(i + 1); tick(); } else stop(); }, 3400 + cap.textContent.length * 45); }
     function go(k) {
       if (k < 0 || k >= n) return;
       i = k; token++; const my = token;
       cnt.textContent = `צעד ${i + 1} מתוך ${n}`;
       prev.disabled = i === 0; next.textContent = i === n - 1 ? 'מהתחלה' : 'הבא';
       cap.innerHTML = md(show(i, () => my === token) || '');
+      if (!calm() && cap.animate) cap.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
     el.append(cap, h('div', { class: 'ctl' }, prev, next, play, cnt));
     go(opts.at || 0);
@@ -112,14 +114,20 @@
         layer.append(g);
         const put = (x, y, op) => { g.setAttribute('transform', `translate(${x},${y - (p.dy == null ? 42 : p.dy)})`); if (op != null) g.setAttribute('opacity', op); if (!pi) follow(x); };
         const end = path[path.length - 1];
-        const fin = () => { if (p.drop) { put((path[0].x + end.x) / 2, (path[0].y + end.y) / 2, 1); layer.append(txt((path[0].x + end.x) / 2, (path[0].y + end.y) / 2 + 12, '✕', { class: 'boom' })); } else put(end.x, end.y); };
+        const col = COL[(p.seg || [['ink']])[0][0]] || 'var(--app)', dy = p.dy == null ? 42 : p.dy;
+        const arrive = () => { if (calm()) return; const r = s('circle', { cx: end.x, cy: end.y, r: 30, class: 'ring', stroke: col }); layer.append(r); setTimeout(() => r.remove(), 1000); const nd = ns[end.id]; if (nd) { nd.classList.remove('got'); void nd.getBBox(); nd.classList.add('got'); } };
+        const fin = () => { if (p.drop) { put((path[0].x + end.x) / 2, (path[0].y + end.y) / 2, 1); layer.append(txt((path[0].x + end.x) / 2, (path[0].y + end.y) / 2 + 12, '✕', { class: 'boom' })); } else { put(end.x, end.y); arrive(); } };
         if (calm() || path.length < 2 || p.f === p.t) { fin(); return; }
-        const dur = (p.ms || 1300) * (path.length - 1), t0 = performance.now();
+        const hot = s('line', { class: 'lk-on flow', stroke: col }), trail = s('polyline', { class: 'trail', stroke: col }), pts = []; let cur = -1;
+        layer.prepend(hot); layer.insertBefore(trail, g);
+        const dur = (p.ms || 1300) * SLOW * (path.length - 1), t0 = performance.now();
         const frame = now => {
           if (!alive() || !svg.isConnected) return;
-          let k = Math.min(1, Math.max(0, (now - t0) / dur)); const stopAt = p.drop ? .5 : 1; if (k >= stopAt) { fin(); return; }
+          let k = Math.min(1, Math.max(0, (now - t0) / dur)); const stopAt = p.drop ? .5 : 1; if (k >= stopAt) { hot.remove(); trail.remove(); fin(); return; }
           const leg = Math.min(path.length - 2, Math.floor(k * (path.length - 1))), u = k * (path.length - 1) - leg, e = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
-          put(path[leg].x + (path[leg + 1].x - path[leg].x) * e, path[leg].y + (path[leg + 1].y - path[leg].y) * e);
+          if (leg !== cur) { cur = leg; hot.setAttribute('x1', path[leg].x); hot.setAttribute('y1', path[leg].y); hot.setAttribute('x2', path[leg + 1].x); hot.setAttribute('y2', path[leg + 1].y); }
+          const x = path[leg].x + (path[leg + 1].x - path[leg].x) * e, y = path[leg].y + (path[leg + 1].y - path[leg].y) * e;
+          put(x, y); pts.push(x.toFixed(1) + ',' + (y - dy).toFixed(1)); if (pts.length > 18) pts.shift(); trail.setAttribute('points', pts.join(' '));
           requestAnimationFrame(frame);
         };
         put(path[0].x, path[0].y); requestAnimationFrame(frame);
@@ -148,6 +156,7 @@
         else { const dir = m.d > 0 ? -1 : 1; g.append(s('path', { d: `M${ex} ${ey}l${dir * 13} -8v14z`, fill: c })); }
         g.append(txt(320, y - 1, m.l, { class: 'lad-t' }));
         layer.append(g);
+        if (on && !calm()) { const dot = s('circle', { r: 9, fill: m.lost ? COL.bad : c, class: 'ldot' }); g.append(dot); const t0 = performance.now(), D = 1100; const f = now => { if (!dot.isConnected) return; const q = Math.min(1, (now - t0) / D), e = 1 - (1 - q) ** 3; dot.setAttribute('cx', a + (ex - a) * e); dot.setAttribute('cy', y + (ey - y) * e); if (q < 1) requestAnimationFrame(f); else dot.remove(); }; requestAnimationFrame(f); }
       });
       return o.msgs[i].t;
     });
