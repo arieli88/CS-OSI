@@ -14,7 +14,7 @@
     { id: 'net1', n: 'שכבת הרשת: כתובות', c: 'net', d: 'IP, מסכה, CIDR, תת־רשתות' },
     { id: 'net2', n: 'שכבת הרשת: הדרך', c: 'net', d: 'DHCP, ניתוב, ARP, NAT' },
     { id: 'tr', n: 'שכבת התעבורה', c: 'tr', d: 'פורטים, UDP, TCP' },
-    { id: 'app', n: 'יישום וסיכום', c: 'app', d: 'HTTP, DNS והמסע המלא' }
+    { id: 'app', n: 'יישום וסיכום', c: 'app', d: 'לקוח־שרת, HTTP, RTT והמסע המלא' }
   ];
   const { S, H, P, L, D, T, V, EX, X, N, F } = B, A = (line, id, t, m, b, q) => LESSONS.push({ line, id, t, m, b, q });
 

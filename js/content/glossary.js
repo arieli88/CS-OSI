@@ -181,5 +181,12 @@ window.GLOSSARY = {
   ssh: ['SSH', 'Secure Shell', 'מסוף מרוחק מאובטח. פורט 22.', 'app'],
   dns: ['DNS', 'Domain Name System', 'מתרגם שם אתר לכתובת IP. פורט 53.', 'app'],
   rtp: ['RTP', 'Real-time Transport Protocol', 'קול ווידאו בזמן אמת, בדרך כלל מעל UDP.', 'app'],
-  quic: ['QUIC', 'QUIC', 'הפרוטוקול מתחת ל־HTTP/3, רץ מעל UDP.', 'app']
+  quic: ['QUIC', 'QUIC', 'הפרוטוקול מתחת ל־HTTP/3, רץ מעל UDP.', 'app'],
+  stateless: ['חסר מצב', 'Stateless', 'כל בקשה מטופלת לבד, בלי זיכרון של הבקשות הקודמות.', 'app'],
+  idempotent: ['אידמפוטנטית', 'Idempotent', 'חזרה על אותה בקשה משאירה אותה השפעה מכוונת.', 'http'],
+  safemethod: ['שיטה בטוחה', 'Safe Method', 'הלקוח לא מבקש לשנות מצב בשרת. GET ו־HEAD.', 'http'],
+  statuscode: ['קוד מצב', 'Status Code', 'שלוש ספרות בתשובת HTTP. הספרה הראשונה קובעת את הקבוצה.', 'http'],
+  persistent: ['חיבור מתמשך', 'Persistent Connection', 'חיבור TCP שנשאר פתוח לכמה בקשות. ברירת המחדל ב־HTTP/1.1.', 'persist'],
+  pipelining: ['בקשות בצינור', 'Pipelining', 'שליחת כמה בקשות ברצף בלי לחכות לכל תשובה.', 'persist'],
+  hol: ['חסימת ראש התור', 'Head-of-Line Blocking', 'תשובה אטית מעכבת את כל התשובות שאחריה.', 'persist']
 };
