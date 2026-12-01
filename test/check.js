@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path'), assert = require('assert'), ro
 global.window = global;
 const C = require('../js/calc.js'), G = require('../js/generators.js');
 const load = f => (0, eval)(fs.readFileSync(path.join(root, f), 'utf8'));
-load('js/content/glossary.js'); [1, 2, 3].forEach(n => load(`js/content/lessons${n}.js`)); load('js/content/review.js');
+load('js/content/glossary.js'); [1, 2, 3].forEach(n => load(`js/content/lessons${n}.js`)); load('js/content/deep.js'); load('js/content/review.js');
 const src = fs.readFileSync(path.join(root, 'js/widgets.js'), 'utf8');
 const widgets = new Set([...src.matchAll(/^ {2}W[.]([a-z0-9A-Z]+) = /gm)].map(m => m[1]));
 const ids = new Set(LESSONS.map(l => l.id)), lines = new Set(LINES.map(l => l.id)); let nq = 0;
