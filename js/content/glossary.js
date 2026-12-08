@@ -188,5 +188,11 @@ window.GLOSSARY = {
   statuscode: ['קוד מצב', 'Status Code', 'שלוש ספרות בתשובת HTTP. הספרה הראשונה קובעת את הקבוצה.', 'http'],
   persistent: ['חיבור מתמשך', 'Persistent Connection', 'חיבור TCP שנשאר פתוח לכמה בקשות. ברירת המחדל ב־HTTP/1.1.', 'persist'],
   pipelining: ['בקשות בצינור', 'Pipelining', 'שליחת כמה בקשות ברצף בלי לחכות לכל תשובה.', 'persist'],
-  hol: ['חסימת ראש התור', 'Head-of-Line Blocking', 'תשובה אטית מעכבת את כל התשובות שאחריה.', 'persist']
+  hol: ['חסימת ראש התור', 'Head-of-Line Blocking', 'תשובה אטית מעכבת את כל התשובות שאחריה.', 'persist'],
+  url: ['URL', 'Uniform Resource Locator', 'כתובת שמזהה משאב ואומרת איך לגשת אליו: סכמה, מארח, פורט, נתיב, שאילתה, מקטע.', 'web'],
+  cookie: ['עוגייה', 'Cookie', 'צמד שם וערך שהדפדפן שומר ומצרף לבקשות. נשלחת מהשרת ב־Set-Cookie.', 'cookies'],
+  session: ['שיחה', 'Session', 'הקשר יישומי שמקשר בין בקשות HTTP לאורך זמן, בדרך כלל בעזרת מזהה בעוגייה.', 'cookies'],
+  cdn: ['רשת מסירת תוכן', 'Content Delivery Network', 'שרתי קצה מבוזרים שמקרבים תוכן למשתמשים ומפחיתים עומס מהמקור.', 'cdn'],
+  pop: ['נקודת נוכחות', 'Point of Presence', 'מיקום של CDN עם שרתי קצה ומטמונים.', 'cdn'],
+  cachecontrol: ['בקרת מטמון', 'Cache-Control', 'כותרת HTTP שקובעת אם ולכמה זמן מותר לשמור תשובה במטמון.', 'cdn']
 };
